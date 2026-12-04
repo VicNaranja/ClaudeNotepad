@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.sf/
+CLAUDE.local.md
+ClaudeNotepad-datos*.json

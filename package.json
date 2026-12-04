@@ -1,0 +1,34 @@
+{
+  "name": "claude-notepad",
+  "productName": "ClaudeNotepad",
+  "version": "1.0.0",
+  "description": "Bloc de notas por columnas: proyectos, notas y contenido",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "local.claudenotepad",
+    "productName": "ClaudeNotepad",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "src/icon.ico"
+    },
+    "portable": {
+      "artifactName": "ClaudeNotepad.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>ClaudeNotepad</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <section class="col col-projects">
+      <header class="col-head">
+        <span>Proyectos</span>
+        <span class="head-actions">
+          <button class="add icon" id="searchBtn" title="Buscar en todas las notas (Ctrl+Mayús+F)"></button>
+          <button class="add icon" id="themeToggle" title="Cambiar modo"></button>
+          <button class="add" id="addProject" title="Nuevo proyecto">+</button>
+        </span>
+      </header>
+      <ul class="list" id="projectList"></ul>
+      <p class="empty" id="projectsEmpty">Crea un proyecto con +</p>
+    </section>
+
+    <section class="col col-notes">
+      <header class="col-head" id="notesHead">
+        <button class="back" id="back" title="Volver (arrastra aquí una nota para sacarla de la sección)">←</button>
+        <span class="folder-title" id="folderTitle">Notas</span>
+        <span class="head-actions" id="itemActions">
+          <button class="add icon" id="addSection" title="Nueva sección"></button>
+          <button class="add icon" id="addNote" title="Nueva nota"></button>
+        </span>
+      </header>
+      <ul class="list" id="noteList"></ul>
+      <p class="empty" id="notesEmpty"></p>
+      <div class="cmp-bar" id="cmpBar" hidden>
+        <span class="cmp-info" id="cmpInfo"></span>
+        <div class="cmp-actions">
+          <button id="cmpGo" class="cmp-go">Comparar</button>
+          <button id="cmpCancel" class="cmp-cancel" title="Quitar la selección (Esc)">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="col col-editor">
+      <div class="toolbar" id="toolbar">
+        <button data-block="h1" title="Título grande">Título</button>
+        <button data-block="h2" title="Subtítulo">Subtítulo</button>
+        <button data-block="div" title="Texto normal">Texto</button>
+        <span class="sep"></span>
+        <button data-cmd="bold" class="bold" title="Negrita (Ctrl+B)">B</button>
+        <span class="sep"></span>
+        <button data-list="ul" title="Lista con viñetas (Tab / Mayús+Tab para sangrar)">• Viñetas</button>
+        <button data-list="ol" title="Lista numerada (Tab / Mayús+Tab para sangrar)">1. Numerada</button>
+        <button data-list="check" title="Lista de tareas: clic en la casilla para marcarla">☐ Tareas</button>
+        <span class="sep"></span>
+        <button data-action="json" title="Formatear JSON (lo seleccionado o, sin selección, la nota entera)">{ } JSON</button>
+        <button data-action="csv" title="Convertir CSV en tabla: lo seleccionado o, sin selección, la nota entera (si la nota ya tiene tablas, el bloque donde está el cursor). La primera fila es la cabecera. Con el cursor en una tabla, la devuelve a texto CSV.">▦ CSV</button>
+        <button data-action="sep" title="Cambiar el separador de un CSV (texto seleccionado o nota entera), o el de la tabla donde está el cursor">⇄ Separador</button>
+        <button data-action="copycols" id="copyColsBtn" title="Copiar las columnas seleccionadas (Ctrl+C)" hidden>⧉ Copiar columnas</button>
+        <button data-action="delcols" id="delColsBtn" class="danger-btn" title="Borrar las columnas seleccionadas (Supr)" hidden>✕ Borrar columnas</button>
+      </div>
+      <div class="findbar sepbar" id="sepbar" hidden>
+        <div class="sep-title" id="sepTitle"></div>
+        <div class="find-row">
+          <label for="sepFrom">De</label>
+          <select id="sepFrom"></select>
+          <input id="sepFromOther" class="sep-other" maxlength="1" placeholder="?" hidden>
+          <label for="sepTo">A</label>
+          <select id="sepTo"></select>
+          <input id="sepToOther" class="sep-other" maxlength="1" placeholder="?" hidden>
+          <button id="sepApply" class="find-text-btn sep-apply">Cambiar</button>
+          <button id="sepClose" class="find-btn" title="Cerrar (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="findbar" id="findbar" hidden>
+        <div class="find-row">
+          <button id="findToggle" class="find-btn" title="Mostrar reemplazar (Ctrl+H)">›</button>
+          <input id="findInput" placeholder="Buscar en la nota" spellcheck="false" autocomplete="off">
+          <span class="find-count" id="findCount"></span>
+          <button id="findPrev" class="find-btn" title="Anterior (Mayús+Intro)">↑</button>
+          <button id="findNext" class="find-btn" title="Siguiente (Intro)">↓</button>
+          <button id="findClose" class="find-btn" title="Cerrar (Esc)">✕</button>
+        </div>
+        <div class="find-row" id="replaceRow" hidden>
+          <span class="find-spacer"></span>
+          <input id="replaceInput" placeholder="Reemplazar por" spellcheck="false" autocomplete="off">
+          <button id="replaceOne" class="find-text-btn" title="Reemplazar la coincidencia actual">Reemplazar</button>
+          <button id="replaceAll" class="find-text-btn" title="Reemplazar todas">Todas</button>
+        </div>
+      </div>
+      <div class="toast" id="toast" hidden></div>
+      <div class="diffview" id="diffView" hidden>
+        <div class="diff-head">
+          <div class="diff-title" id="diffTitle"></div>
+          <span class="diff-stats" id="diffStats"></span>
+          <button id="diffSwap" class="diff-btn" title="Invertir el orden">⇄ Invertir</button>
+          <button id="diffClose" class="diff-btn" title="Cerrar (Esc)">✕ Cerrar</button>
+        </div>
+        <div class="diff-body" id="diffBody"></div>
+      </div>
+      <div class="editor" id="editor" contenteditable="true" spellcheck="false"></div>
+      <p class="empty editor-empty" id="editorEmpty">Selecciona o crea una nota</p>
+    </section>
+  </div>
+
+  <div class="modal-back" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button id="modalCancel">Cancelar</button>
+        <button id="modalOk" class="danger">Borrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-back" id="search" hidden>
+    <div class="search" role="dialog" aria-label="Buscar">
+      <input id="searchInput" placeholder="Buscar en todas las notas…" spellcheck="false" autocomplete="off">
+      <ul class="search-results" id="searchResults"></ul>
+      <p class="search-empty" id="searchEmpty" hidden>Sin resultados</p>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
